@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.14</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -31,9 +31,6 @@
 
     <properties>
         <java.version>25</java.version>
-        <!-- Versions compatibles Java 25 -->
-        <byte-buddy.version>1.15.11</byte-buddy.version>
-        <mockito.version>5.15.2</mockito.version>
     </properties>
 
     <dependencies>
@@ -45,20 +42,14 @@
 
         <!-- Spring Kafka -->
         <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
         </dependency>
 
-        <!-- Jackson (sérialisation JSON) -->
+        <!-- Jackson 3 (sérialisation JSON, java.time intégré) -->
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-
-        <!-- Support Java 8 Date/Time (OffsetDateTime) pour Jackson -->
-        <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jackson</artifactId>
         </dependency>
 
         <!-- ── Tests ── -->
@@ -70,8 +61,8 @@
 
         <!-- Spring Kafka Test (EmbeddedKafka) -->
         <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka-test</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

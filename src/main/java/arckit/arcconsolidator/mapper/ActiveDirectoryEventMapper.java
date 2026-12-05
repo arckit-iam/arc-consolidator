@@ -3,8 +3,8 @@
 
 package arckit.arcconsolidator.mapper;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import arckit.arcconsolidator.dto.EntitlementEventDTO;
 import arckit.arcconsolidator.dto.IdentityEventDTO;
 import arckit.arcconsolidator.dto.AssignmentEventDTO;
@@ -39,8 +39,8 @@ public class ActiveDirectoryEventMapper {
     public EntitlementEventDTO fromRawToEntitlementEventDTO(String rawPayload) throws IOException {
         JsonNode node = objectMapper.readTree(rawPayload);
         int eventId = node.path("EventID").asInt();
-        String timeCreated = node.path("TimeCreated").asText();
-        String computer = node.path("Computer").asText();
+        String timeCreated = node.path("TimeCreated").asString();
+        String computer = node.path("Computer").asString();
         long eventRecordId = node.path("EventRecordID").asLong();
         JsonNode inserts = node.path("StringInserts");
 
@@ -55,7 +55,7 @@ public class ActiveDirectoryEventMapper {
         dto.setDisplayName(safeGet(inserts, 0));  // idem
         dto.setExternalId(safeGet(inserts, 2));   // SID
         dto.setType("security-group");
-        dto.setChangedAttributes(parseChangedAttributesDTOEntitlement(node.path("Message").asText("")));
+        dto.setChangedAttributes(parseChangedAttributesDTOEntitlement(node.path("Message").asString("")));
         return dto;
     }
 
@@ -63,8 +63,8 @@ public class ActiveDirectoryEventMapper {
     public IdentityEventDTO fromRawToIdentityEventDTO(String rawPayload) throws IOException {
         JsonNode node = objectMapper.readTree(rawPayload);
         int eventId = node.path("EventID").asInt();
-        String timeCreated = node.path("TimeCreated").asText();
-        String computer = node.path("Computer").asText();
+        String timeCreated = node.path("TimeCreated").asString();
+        String computer = node.path("Computer").asString();
         long eventRecordId = node.path("EventRecordID").asLong();
         JsonNode inserts = node.path("StringInserts");
 
@@ -85,7 +85,7 @@ public class ActiveDirectoryEventMapper {
         dto.setExternalId(sid);
         dto.setType("user");
         dto.setSystem(computer);
-        dto.setChangedAttributes(parseChangedAttributesDTOIdentity(node.path("Message").asText("")));
+        dto.setChangedAttributes(parseChangedAttributesDTOIdentity(node.path("Message").asString("")));
         return dto;
     }
 
@@ -93,8 +93,8 @@ public class ActiveDirectoryEventMapper {
     public AssignmentEventDTO fromRawToAssignmentEventDTO(String rawPayload) throws IOException {
         JsonNode node = objectMapper.readTree(rawPayload);
         int eventId = node.path("EventID").asInt();
-        String timeCreated = node.path("TimeCreated").asText();
-        String computer = node.path("Computer").asText();
+        String timeCreated = node.path("TimeCreated").asString();
+        String computer = node.path("Computer").asString();
         long eventRecordId = node.path("EventRecordID").asLong();
         JsonNode inserts = node.path("StringInserts");
 
@@ -126,7 +126,7 @@ public class ActiveDirectoryEventMapper {
         entitlement.setSystem(computer);
         dto.setEntitlement(entitlement);
 
-        dto.setChangedAttributes(parseChangedAttributesDTOAssignment(node.path("Message").asText("")));
+        dto.setChangedAttributes(parseChangedAttributesDTOAssignment(node.path("Message").asString("")));
         return dto;
     }
 
@@ -254,7 +254,7 @@ public class ActiveDirectoryEventMapper {
 
     private String safeGet(JsonNode array, int index) {
         if (array.isArray() && index < array.size()) {
-            String val = array.get(index).asText();
+            String val = array.get(index).asString();
             return "-".equals(val) ? null : val;
         }
         return null;

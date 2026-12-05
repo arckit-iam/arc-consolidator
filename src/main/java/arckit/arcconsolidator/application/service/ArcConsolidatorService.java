@@ -8,7 +8,7 @@ import arckit.arcconsolidator.mapper.ActiveDirectoryEventMapper;
 import arckit.arcconsolidator.dto.IdentityEventDTO;
 import arckit.arcconsolidator.dto.EntitlementEventDTO;
 import arckit.arcconsolidator.dto.AssignmentEventDTO;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

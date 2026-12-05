@@ -3,8 +3,8 @@
 
 package arckit.arcconsolidator.mapper;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import arckit.arcconsolidator.dto.AssignmentEventDTO;
 import arckit.arcconsolidator.dto.EntitlementEventDTO;
 import arckit.arcconsolidator.dto.IdentityEventDTO;
@@ -69,7 +69,7 @@ public class LdapEventMapper {
 
     /** Identifiant du message brut, utilisé pour écarter les republications. */
     public String extractId(String rawPayload) throws IOException {
-        return objectMapper.readTree(rawPayload).path("id").asText(null);
+        return objectMapper.readTree(rawPayload).path("id").asString(null);
     }
 
     public Result map(String rawPayload) throws IOException {
@@ -78,9 +78,9 @@ public class LdapEventMapper {
         List<EntitlementEventDTO> entitlements = new ArrayList<>();
         List<AssignmentEventDTO> assignments = new ArrayList<>();
 
-        ArcEventType eventType = resolveEventType(node.path("changeType").asText());
+        ArcEventType eventType = resolveEventType(node.path("changeType").asString());
         Set<String> classes = new HashSet<>();
-        node.path("objectClasses").forEach(c -> classes.add(c.asText().toLowerCase(Locale.ROOT)));
+        node.path("objectClasses").forEach(c -> classes.add(c.asString().toLowerCase(Locale.ROOT)));
 
         if (eventType != ArcEventType.UNKNOWN) {
             if (classes.contains("inetorgperson") || classes.contains("person")) {
@@ -101,21 +101,21 @@ public class LdapEventMapper {
     private IdentityEventDTO toIdentity(JsonNode node, ArcEventType eventType) {
         String name = firstValue(node, "uid");
         if (name == null) {
-            name = rdnValue(node.path("dn").asText(null));
+            name = rdnValue(node.path("dn").asString(null));
         }
         String cn = firstValue(node, "cn");
 
         IdentityEventDTO dto = new IdentityEventDTO();
-        dto.setId(node.path("id").asText());
+        dto.setId(node.path("id").asString());
         dto.setTimestamp(timestamp(node));
         dto.setEventType(eventType.name());
         dto.setSource(SOURCE);
-        dto.setSystem(node.path("system").asText(null));
+        dto.setSystem(node.path("system").asString(null));
         dto.setName(name);
         dto.setDisplayName(cn != null ? cn : name);
-        dto.setExternalId(node.path("entryUUID").asText(null));
+        dto.setExternalId(node.path("entryUUID").asString(null));
         dto.setType("user");
-        dto.setOrigin(node.path("origin").asText(null));
+        dto.setOrigin(node.path("origin").asString(null));
         List<IdentityEventDTO.ChangedAttribute> changed = new ArrayList<>();
         for (String[] c : changedAttributes(node, false)) {
             IdentityEventDTO.ChangedAttribute attr = new IdentityEventDTO.ChangedAttribute();
@@ -134,16 +134,16 @@ public class LdapEventMapper {
         String name = groupName(node);
 
         EntitlementEventDTO dto = new EntitlementEventDTO();
-        dto.setId(node.path("id").asText());
+        dto.setId(node.path("id").asString());
         dto.setTimestamp(timestamp(node));
         dto.setEventType(eventType.name());
         dto.setSource(SOURCE);
-        dto.setSystem(node.path("system").asText(null));
+        dto.setSystem(node.path("system").asString(null));
         dto.setName(name);
         dto.setDisplayName(name);
-        dto.setExternalId(node.path("entryUUID").asText(null));
+        dto.setExternalId(node.path("entryUUID").asString(null));
         dto.setType("group");
-        dto.setOrigin(node.path("origin").asText(null));
+        dto.setOrigin(node.path("origin").asString(null));
         List<EntitlementEventDTO.ChangedAttribute> changed = new ArrayList<>();
         for (String[] c : changedAttributes(node, true)) {
             EntitlementEventDTO.ChangedAttribute attr = new EntitlementEventDTO.ChangedAttribute();
@@ -162,22 +162,22 @@ public class LdapEventMapper {
         List<String> added = new ArrayList<>();
         List<String> removed = new ArrayList<>();
         if (eventType == ArcEventType.CREATED) {
-            node.path("entry").path(MEMBER).forEach(v -> added.add(v.asText()));
+            node.path("entry").path(MEMBER).forEach(v -> added.add(v.asString()));
         } else if (eventType == ArcEventType.MODIFIED) {
             for (JsonNode change : node.path("changes")) {
-                if (!MEMBER.equalsIgnoreCase(change.path("attribute").asText())) {
+                if (!MEMBER.equalsIgnoreCase(change.path("attribute").asString())) {
                     continue;
                 }
                 Set<String> before = normalizedValues(change.path("old"));
                 Set<String> after = normalizedValues(change.path("new"));
                 change.path("new").forEach(v -> {
-                    if (!before.contains(normalizeDn(v.asText()))) {
-                        added.add(v.asText());
+                    if (!before.contains(normalizeDn(v.asString()))) {
+                        added.add(v.asString());
                     }
                 });
                 change.path("old").forEach(v -> {
-                    if (!after.contains(normalizeDn(v.asText()))) {
-                        removed.add(v.asText());
+                    if (!after.contains(normalizeDn(v.asString()))) {
+                        removed.add(v.asString());
                     }
                 });
             }
@@ -199,7 +199,7 @@ public class LdapEventMapper {
         if (ignoredMembers.contains(normalizeDn(memberDn))) {
             return index;
         }
-        String system = node.path("system").asText(null);
+        String system = node.path("system").asString(null);
 
         AssignmentEventDTO.Identity identity = new AssignmentEventDTO.Identity();
         identity.setName(memberDn);
@@ -211,19 +211,19 @@ public class LdapEventMapper {
         AssignmentEventDTO.Entitlement entitlement = new AssignmentEventDTO.Entitlement();
         entitlement.setName(groupName);
         entitlement.setDisplayName(groupName);
-        entitlement.setExternalId(node.path("entryUUID").asText(null));
+        entitlement.setExternalId(node.path("entryUUID").asString(null));
         entitlement.setType("group");
         entitlement.setSystem(system);
 
         AssignmentEventDTO dto = new AssignmentEventDTO();
-        dto.setId(node.path("id").asText() + "_member_" + type.name().toLowerCase(Locale.ROOT) + "_" + index);
+        dto.setId(node.path("id").asString() + "_member_" + type.name().toLowerCase(Locale.ROOT) + "_" + index);
         dto.setTimestamp(timestamp(node));
         dto.setEventType(type.name());
         dto.setSource(SOURCE);
         dto.setSystem(system);
         dto.setIdentity(identity);
         dto.setEntitlement(entitlement);
-        dto.setOrigin(node.path("origin").asText(null));
+        dto.setOrigin(node.path("origin").asString(null));
         dto.setChangedAttributes(new ArrayList<>());
         events.add(dto);
         return index + 1;
@@ -242,19 +242,19 @@ public class LdapEventMapper {
     }
 
     private static OffsetDateTime timestamp(JsonNode node) {
-        String value = node.path("timestamp").asText(null);
+        String value = node.path("timestamp").asString(null);
         Instant instant = value == null ? Instant.now() : Instant.parse(value);
         return instant.atOffset(ZoneOffset.UTC);
     }
 
     private static String groupName(JsonNode node) {
         String cn = firstValue(node, "cn");
-        return cn != null ? cn : rdnValue(node.path("dn").asText(null));
+        return cn != null ? cn : rdnValue(node.path("dn").asString(null));
     }
 
     private static boolean hasChange(JsonNode node, String attribute) {
         for (JsonNode change : node.path("changes")) {
-            if (attribute.equalsIgnoreCase(change.path("attribute").asText())) {
+            if (attribute.equalsIgnoreCase(change.path("attribute").asString())) {
                 return true;
             }
         }
@@ -266,18 +266,18 @@ public class LdapEventMapper {
      * (cas d'une suppression, où l'entrée est absente).
      */
     private static String firstValue(JsonNode node, String attribute) {
-        var fields = node.path("entry").fields();
+        var fields = node.path("entry").properties().iterator();
         while (fields.hasNext()) {
             var field = fields.next();
             if (field.getKey().equalsIgnoreCase(attribute) && field.getValue().size() > 0) {
-                return field.getValue().get(0).asText();
+                return field.getValue().get(0).asString();
             }
         }
         for (JsonNode change : node.path("changes")) {
-            if (attribute.equalsIgnoreCase(change.path("attribute").asText())) {
+            if (attribute.equalsIgnoreCase(change.path("attribute").asString())) {
                 JsonNode values = change.path("new").size() > 0 ? change.path("new") : change.path("old");
                 if (values.size() > 0) {
-                    return values.get(0).asText();
+                    return values.get(0).asString();
                 }
             }
         }
@@ -287,12 +287,12 @@ public class LdapEventMapper {
     /** Changements sous forme [nom, ancienne valeur, nouvelle valeur] ; les valeurs multiples sont jointes. */
     private static List<String[]> changedAttributes(JsonNode node, boolean excludeMember) {
         List<String[]> result = new ArrayList<>();
-        String previousDn = node.path("previousDn").asText(null);
+        String previousDn = node.path("previousDn").asString(null);
         if (previousDn != null) {
-            result.add(new String[]{"dn", previousDn, node.path("dn").asText(null)});
+            result.add(new String[]{"dn", previousDn, node.path("dn").asString(null)});
         }
         for (JsonNode change : node.path("changes")) {
-            String attribute = change.path("attribute").asText();
+            String attribute = change.path("attribute").asString();
             if (excludeMember && MEMBER.equalsIgnoreCase(attribute)) {
                 continue;
             }
@@ -306,13 +306,13 @@ public class LdapEventMapper {
             return null;
         }
         List<String> list = new ArrayList<>();
-        values.forEach(v -> list.add(v.asText()));
+        values.forEach(v -> list.add(v.asString()));
         return String.join(", ", list);
     }
 
     private static Set<String> normalizedValues(JsonNode values) {
         Set<String> set = new HashSet<>();
-        values.forEach(v -> set.add(normalizeDn(v.asText())));
+        values.forEach(v -> set.add(normalizeDn(v.asString())));
         return set;
     }
 

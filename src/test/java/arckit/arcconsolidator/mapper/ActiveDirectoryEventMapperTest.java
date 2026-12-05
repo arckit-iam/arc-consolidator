@@ -9,6 +9,8 @@ import arckit.arcconsolidator.dto.AssignmentEventDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.core.JacksonException;
+
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -220,8 +222,8 @@ class ActiveDirectoryEventMapperTest {
 
     // ── Erreur de parsing ───────────────────────────────────────────────────
     @Test
-    void fromRawToIdentityEventDTO_invalidJson_throwsIOException() {
+    void fromRawToIdentityEventDTO_invalidJson_throwsJacksonException() {
       assertThatThrownBy(() -> mapper.fromRawToIdentityEventDTO("{invalid json}"))
-          .isInstanceOf(IOException.class);
+          .isInstanceOf(JacksonException.class);
     }
   }
