@@ -1,20 +1,21 @@
 # ARC Consolidator
 
-Service de normalisation de la plateforme [Instant Access Provider](https://github.com/arckit-iam/InstantAccessPublisher). Il consomme les événements bruts des sources IAM sur les topics Kafka `iam.raw.*`, les convertit dans le modèle commun ARC (Identity / Entitlement / Assignment) et publie le résultat sur les topics `arc.sync.*`.
+Adaptateur de normalisation de la plateforme [Instant Access Provider](https://github.com/arckit-iam/InstantAccessPublisher), pour les sources qui ne publient pas le modèle commun. Il consomme les événements bruts sur les topics Kafka `iam.raw.*`, les convertit dans le modèle commun ARC (Identity / Entitlement / Assignment) et publie le résultat sur les topics `arc.sync.*`.
+
+Le contrat public de la plateforme est `arc.sync.*`. Un agent qui sait produire ce format (c'est le cas de [`arc-agent-openldap`](https://github.com/arckit-iam/arc-agent-openldap)) publie directement dessus et n'a pas besoin du consolidateur. Celui-ci reste utile pour les sources dont le format brut doit être traduit : Active Directory (événements Windows relayés par WEF) et ISDS (syslog).
 
 ## Fonctionnement
 
 ```text
 iam.raw.activedirectory ──► RawAdEventConsumer   ──► ArcConsolidatorService   ──┐
 iam.raw.isds            ──► RawIsdsEventConsumer ──► IsdsConsolidatorService ──┤
-iam.raw.ldap            ──► RawLdapEventConsumer ──► LdapConsolidatorService ──┤
                                                                                   ▼
                                                                          ArcEventPublisher
                                                                                   │
                                               arc.sync.identity / arc.sync.entitlement / arc.sync.assignment
 ```
 
-- Un consumer Kafka par source, un service applicatif par source, un mapper dédié par source (`ActiveDirectoryEventMapper`, `IsdsEventMapper`, `LdapEventMapper`).
+- Un consumer Kafka par source, un service applicatif par source, un mapper dédié par source (`ActiveDirectoryEventMapper`, `IsdsEventMapper`).
 - Chaque événement brut produit un ou plusieurs DTO (`IdentityEventDTO`, `EntitlementEventDTO`, `AssignmentEventDTO`), publiés sur le topic correspondant.
 - Les types d'événements sont `CREATED`, `MODIFIED`, `DELETED`, `ENABLED`, `DISABLED`, `RENAMED`, `ADDED`, `REMOVED` ou `UNKNOWN`. Le type d'objet est porté par le topic.
 
@@ -31,14 +32,7 @@ iam.raw.ldap            ──► RawLdapEventConsumer ──► LdapConsolidato
 
 Le consumer ISDS écoute `iam.raw.isds`, modifiable avec la propriété `iam.topics.isds`.
 
-Le consumer LDAP écoute `iam.raw.ldap` (publié par [`arc-agent-openldap`](https://github.com/arckit-iam/arc-agent-openldap)) :
-
-| Variable | Défaut | Rôle |
-|---|---|---|
-| `IAM_TOPICS_LDAP` | `iam.raw.ldap` | Topic brut LDAP |
-| `IAM_LDAP_IGNORED_MEMBERS` | vide | DN de membres techniques à ignorer, séparés par `;` (par exemple le compte de service) |
-
-Une entrée `inetOrgPerson` produit une identité ; un groupe `groupOfNames` produit un droit, et chaque `member` ajouté ou retiré produit une affectation `ADDED` / `REMOVED`. Les événements déjà traités (mêmes `id`) sont ignorés, car la collecte peut rejouer le dernier changement au redémarrage.
+Le LDAP n'est plus traité ici : depuis cette version, `arc-agent-openldap` publie directement sur `arc.sync.*` (le topic `iam.raw.ldap` et les variables `IAM_TOPICS_LDAP` et `IAM_LDAP_IGNORED_MEMBERS` ont disparu ; les membres techniques se règlent avec `ARC_AGENT_COLLECTION_IGNORED_MEMBERS` côté agent).
 
 Un exemple d'événement Active Directory brut est fourni dans [exemple-ad.json](exemple-ad.json).
 
