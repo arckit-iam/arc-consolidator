@@ -1,5 +1,7 @@
 # ARC Consolidator
 
+> **Déprécié.** La plateforme n'a plus d'étape de consolidation : chaque agent traduit lui-même sa source vers le modèle commun et publie directement sur `arc.sync.*`. La traduction des événements Active Directory est reprise par [`arc-agent-ad`](https://github.com/arckit-iam/arc-agent-ad) (collecte, `ARC_AGENT_COLLECTION_ENABLED=true`) ; celle d'OpenLDAP l'est par [`arc-agent-openldap`](https://github.com/arckit-iam/arc-agent-openldap). Il n'y a pas de traduction ISDS. Ce dépôt n'est plus déployé dans la démonstration et n'évolue plus ; il est conservé le temps de la transition. Ne pas le faire tourner en même temps que la collecte de `arc-agent-ad`, sous peine de publier chaque événement en double.
+
 Adaptateur de normalisation de la plateforme [Instant Access Provider](https://github.com/arckit-iam/InstantAccessPublisher), pour les sources qui ne publient pas le modèle commun. Il consomme les événements bruts sur les topics Kafka `iam.raw.*`, les convertit dans le modèle commun ARC (Identity / Entitlement / Assignment) et publie le résultat sur les topics `arc.sync.*`.
 
 Le contrat public de la plateforme est `arc.sync.*`. Un agent qui sait produire ce format (c'est le cas de [`arc-agent-openldap`](https://github.com/arckit-iam/arc-agent-openldap)) publie directement dessus et n'a pas besoin du consolidateur. Celui-ci reste utile pour les sources dont le format brut doit être traduit : Active Directory (événements Windows relayés par WEF) et ISDS (syslog).
