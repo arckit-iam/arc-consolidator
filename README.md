@@ -47,7 +47,7 @@ Un exemple d'événement Active Directory brut est fourni dans [exemple-ad.json]
 Le projet suit l'architecture hexagonale. Le domaine ne dépend d'aucun framework.
 
 ```text
-src/main/java/com/instantaccessprovider/arcconsolidator/
+src/main/java/arckit/arcconsolidator/
 ├── domain/port/              Ports (ArcEventOutputPort)
 ├── application/service/      Services applicatifs par source
 ├── mapper/                   Mappers brut -> DTO, par source

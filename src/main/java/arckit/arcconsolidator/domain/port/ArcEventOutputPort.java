@@ -1,0 +1,18 @@
+// SPDX-FileCopyrightText: 2026 Dédale Solutions
+// SPDX-License-Identifier: EUPL-1.2
+
+package arckit.arcconsolidator.domain.port;
+
+import arckit.arcconsolidator.dto.IdentityEventDTO;
+import arckit.arcconsolidator.dto.EntitlementEventDTO;
+import arckit.arcconsolidator.dto.AssignmentEventDTO;
+
+/**
+ * Port de sortie : publication d'un événement ARC normalisé (par type métier).
+ * Implémenté par l'adapter Kafka dans l'infrastructure.
+ */
+public interface ArcEventOutputPort {
+    void publishIdentity(IdentityEventDTO event);
+    void publishEntitlement(EntitlementEventDTO event);
+    void publishAssignment(AssignmentEventDTO event);
+}
